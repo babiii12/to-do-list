@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/todo.dart';
+import '../providers/theme_provider.dart';
 import '../providers/todo_provider.dart';
 import '../widgets/todo_form_sheet.dart';
 
@@ -20,9 +21,20 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final todos = ref.watch(todoProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My To-Dos')),
+      appBar: AppBar(
+        title: const Text('My To-Dos'),
+        actions: [
+          IconButton(
+            icon: Icon(
+              themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
+            ),
+            onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
+          ),
+        ],
+      ),
       body: todos.isEmpty
           ? const Center(child: Text('No to-dos yet. Tap + to add one.'))
           : ListView.builder(
