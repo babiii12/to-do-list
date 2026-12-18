@@ -1,18 +1,84 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class HomeScreen extends StatelessWidget {
+import '../models/todo.dart';
+import '../providers/todo_provider.dart';
+import '../widgets/todo_form_sheet.dart';
+
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  void _openSheet(BuildContext context, {Todo? todo}) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => TodoFormSheet(todo: todo),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final todos = ref.watch(todoProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text('My To-Dos')),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () => context.push('/details/1'),
-          child: const Text('Open details'),
-        ),
+      body: todos.isEmpty
+          ? const Center(child: Text('No to-dos yet. Tap + to add one.'))
+          : ListView.builder(
+              itemCount: todos.length,
+              itemBuilder: (context, index) {
+                final todo = todos[index];
+                return Dismissible(
+                  key: ValueKey(todo.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (_) {
+                    ref.read(todoProvider.notifier).deleteTodo(todo.id);
+                    ScaffoldMessenger.of(context)
+                      ..clearSnackBars()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text('"${todo.title}" deleted'),
+                          action: SnackBarAction(
+                            label: 'Undo',
+                            onPressed: () =>
+                                ref.read(todoProvider.notifier).undoDelete(),
+                          ),
+                        ),
+                      );
+                  },
+                  child: ListTile(
+                    leading: Checkbox(
+                      value: todo.isCompleted,
+                      onChanged: (_) =>
+                          ref.read(todoProvider.notifier).toggleTodo(todo.id),
+                    ),
+                    title: Text(
+                      todo.title,
+                      style: TextStyle(
+                        decoration: todo.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.edit),
+                      onPressed: () => _openSheet(context, todo: todo),
+                    ),
+                    onTap: () => context.push('/details/${todo.id}'),
+                  ),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _openSheet(context),
+        child: const Icon(Icons.add),
       ),
     );
   }
