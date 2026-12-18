@@ -71,13 +71,20 @@ class HomeScreen extends ConsumerWidget {
                       onChanged: (_) =>
                           ref.read(todoProvider.notifier).toggleTodo(todo.id),
                     ),
-                    title: Text(
-                      todo.title,
-                      style: TextStyle(
-                        decoration: todo.isCompleted
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
+                    title: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 300),
+                      style:
+                          (Theme.of(context).textTheme.bodyLarge ??
+                                  const TextStyle())
+                              .copyWith(
+                                decoration: todo.isCompleted
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                                color: todo.isCompleted
+                                    ? Theme.of(context).disabledColor
+                                    : null,
+                              ),
+                      child: Text(todo.title),
                     ),
                     trailing: IconButton(
                       icon: const Icon(Icons.edit),
