@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../models/todo.dart';
 import '../providers/theme_provider.dart';
 import '../providers/todo_provider.dart';
+import '../utils/format_date.dart';
 import '../widgets/todo_form_sheet.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -14,8 +15,20 @@ class HomeScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (_) => TodoFormSheet(todo: todo),
+      showDragHandle: true,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.9,
+        child: TodoFormSheet(todo: todo),
+      ),
     );
+  }
+
+  bool _isOverdue(Todo todo) {
+    final due = todo.dueDate;
+    if (due == null || todo.isCompleted) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return due.isBefore(today);
   }
 
   @override
@@ -115,6 +128,28 @@ class HomeScreen extends ConsumerWidget {
                                       ),
                               child: Text(todo.title),
                             ),
+                            subtitle: todo.dueDate == null
+                                ? null
+                                : Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_today,
+                                        size: 14,
+                                        color: _isOverdue(todo)
+                                            ? Colors.red
+                                            : null,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        formatDate(todo.dueDate!),
+                                        style: TextStyle(
+                                          color: _isOverdue(todo)
+                                              ? Colors.red
+                                              : null,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                             trailing: IconButton(
                               icon: const Icon(Icons.edit),
                               onPressed: () => _openSheet(context, todo: todo),

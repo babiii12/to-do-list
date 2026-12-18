@@ -9,11 +9,12 @@ class TodoNotifier extends Notifier<List<Todo>> {
   @override
   List<Todo> build() => [];
 
-  void addTodo(String title, String description) {
+  void addTodo(String title, String description, DateTime? dueDate) {
     final todo = Todo(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       title: title,
       description: description,
+      dueDate: dueDate,
     );
     state = [todo, ...state];
   }
@@ -28,11 +29,21 @@ class TodoNotifier extends Notifier<List<Todo>> {
     ];
   }
 
-  void editTodo(String id, String title, String description) {
+  void editTodo(
+    String id,
+    String title,
+    String description,
+    DateTime? dueDate,
+  ) {
     state = [
       for (final todo in state)
         if (todo.id == id)
-          todo.copyWith(title: title, description: description)
+          todo.copyWith(
+            title: title,
+            description: description,
+            dueDate: dueDate,
+            clearDueDate: dueDate == null,
+          )
         else
           todo,
     ];
